@@ -6,15 +6,27 @@
 <title>香米金｜政府版簡報</title>
 <style>
 :root{color-scheme:light;--ink:#253729;--gold:#a78348;--cream:#f8f1df}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#fffaf0,#ede4ce 72%);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei",sans-serif}header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem clamp(1rem,4vw,3rem);background:rgba(248,241,223,.96);border-bottom:1px solid #c3b18b;box-shadow:0 4px 20px #605b3b26}h1{font-size:clamp(1.05rem,2vw,1.45rem);letter-spacing:.12em;color:#334b35;margin:0}button{font:inherit;color:#fffaf0;border:1px solid #687f5a;background:linear-gradient(#718567,#4b634b);border-radius:999px;padding:.6rem 1rem;cursor:pointer;white-space:nowrap}button:hover{background:linear-gradient(#62795a,#3e573f)}button:focus-visible{outline:3px solid #9b773c;outline-offset:3px}main{width:min(1200px,94%);margin:2rem auto 3rem;display:grid;gap:2rem}figure{margin:0;border:2px solid #c7b58f;background:#f8f1df;border-radius:8px;overflow:hidden;box-shadow:0 12px 35px #584f3426}img,video{display:block;width:100%;height:auto}video{background:#f8f1df;max-height:70vh}figcaption{padding:.55rem 1rem;text-align:center;color:#556b4b;font-size:.9rem;letter-spacing:.08em}footer{text-align:center;padding:0 1rem 2rem;color:#69765b;font-size:.85rem}#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:480px){header{gap:.5rem}button{font-size:.85rem;padding:.55rem .7rem}main{margin-top:1rem;gap:1rem}}
+
+.header-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+#slides:fullscreen{width:100%;height:100%;margin:0;padding:0;display:block;background:#111;overflow:hidden}
+#slides:fullscreen figure{display:none;border:0;border-radius:0;box-shadow:none;background:transparent;height:100%;width:100%;margin:0}
+#slides:fullscreen figure.is-active{display:flex;align-items:center;justify-content:center}
+#slides:fullscreen figure img,#slides:fullscreen figure video{width:100%;height:100%;max-height:none;object-fit:contain}
+#slides:fullscreen figcaption{display:none}
+.presentation-controls{display:none}
+#slides:fullscreen .presentation-controls{display:flex;position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);z-index:5;align-items:center;gap:.65rem;padding:.45rem;border-radius:999px;background:rgba(18,18,18,.75);color:white}
+#slides:fullscreen .presentation-controls button{background:#3d3d3d;color:white;border-color:#ddd}
+.presentation-count{min-width:3.5rem;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#slides:fullscreen .presentation-controls{width:max-content;max-width:98%;gap:.25rem;padding:.3rem}#slides:fullscreen .presentation-controls button{font-size:.75rem;padding:.5rem .45rem}.header-actions{gap:.35rem}#slides:fullscreen .presentation-controls{bottom:.5rem}}
 </style>
 </head>
 <body>
-<header><h1>香米金</h1><button id="music" type="button" aria-pressed="false">♪ 播放音樂</button></header>
+<header><h1>香米金</h1><div class="header-actions"><button id="presentation" type="button">⛶ 全螢幕簡報</button><button id="music" type="button" aria-pressed="false">♪ 播放音樂</button></div></header>
 <main id="slides" aria-label="簡報頁面"></main>
 <footer>香米金 · 敬神、環保、做公益</footer>
 <audio id="audio" preload="metadata" loop src="./media/香米金_3.mp3"></audio><div id="status" role="status" aria-live="polite"></div>
 <script>
-const files = ["001.jpeg", "002.jpeg", "003.jpeg", "004.jpeg", "005.jpeg", "006.jpeg", "007.jpeg", "008.jpeg", "009.jpeg", "010.jpeg"];
+const files = ["001.jpeg", "002.jpeg", "003.jpeg", "005.jpeg", "006.jpeg", "007.jpeg", "008.jpeg", "009.jpeg", "010.jpeg"];
 const pages = files.map(file => ({ type: 'image', file }));
 pages.splice(3, 0, { type: 'video', file: '01.mp4' });
 const slides = document.querySelector('#slides');
@@ -44,5 +56,62 @@ const audio = document.querySelector('#audio'); const button = document.querySel
 function updateMusic() { const playing = !audio.paused; button.textContent = playing ? '❚❚ 暫停音樂' : '♪ 播放音樂'; button.setAttribute('aria-pressed', String(playing)); }
 button.addEventListener('click', async () => { if (!audio.paused) { audio.pause(); return; } try { await audio.play(); status.textContent = '音樂播放中'; } catch { status.textContent = '無法播放音樂，請確認音訊檔案可用。'; } });
 audio.addEventListener('play', updateMusic); audio.addEventListener('pause', updateMusic); audio.addEventListener('error', () => { status.textContent = '無法載入音樂檔案。'; });
+
+const presentationButton = document.querySelector('#presentation');
+const presentationControls = document.createElement('nav');
+presentationControls.className = 'presentation-controls';
+presentationControls.setAttribute('aria-label', '簡報操作');
+presentationControls.innerHTML = '<button type="button" data-action="previous">上一頁</button><span class="presentation-count" aria-live="polite"></span><button type="button" data-action="next">下一頁</button><button type="button" data-action="music" aria-pressed="false">♪ 播放音樂</button><button type="button" data-action="exit">離開全螢幕</button>';
+slides.append(presentationControls);
+const fullscreenMusicButton = presentationControls.querySelector('[data-action="music"]');
+function syncFullscreenMusic() {
+  fullscreenMusicButton.textContent = button.textContent;
+  fullscreenMusicButton.setAttribute('aria-pressed', button.getAttribute('aria-pressed'));
+}
+audio.addEventListener('play', syncFullscreenMusic);
+audio.addEventListener('pause', syncFullscreenMusic);
+syncFullscreenMusic();
+const presentationFigures = Array.from(slides.querySelectorAll('figure'));
+let currentSlide = 0;
+function showSlide(index) {
+  const next = Math.max(0, Math.min(index, presentationFigures.length - 1));
+  const previous = presentationFigures[currentSlide];
+  if (previous && next !== currentSlide) {
+    const video = previous.querySelector('video');
+    if (video) video.pause();
+  }
+  currentSlide = next;
+  presentationFigures.forEach((figure, i) => figure.classList.toggle('is-active', i === currentSlide));
+  presentationControls.querySelector('.presentation-count').textContent = `${currentSlide + 1} / ${presentationFigures.length}`;
+  presentationControls.querySelector('[data-action="previous"]').disabled = currentSlide === 0;
+  presentationControls.querySelector('[data-action="next"]').disabled = currentSlide === presentationFigures.length - 1;
+}
+presentationButton.addEventListener('click', async () => {
+  if (!slides.requestFullscreen) { status.textContent = '此瀏覽器不支援全螢幕模式。'; return; }
+  const target = presentationFigures.findIndex(figure => figure.getBoundingClientRect().bottom > 100);
+  showSlide(target < 0 ? 0 : target);
+  try { await slides.requestFullscreen(); } catch { status.textContent = '無法進入全螢幕，請確認瀏覽器設定。'; }
+});
+presentationControls.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.action === 'music') document.querySelector('#music').click();
+  if (button.dataset.action === 'previous') showSlide(currentSlide - 1);
+  if (button.dataset.action === 'next') showSlide(currentSlide + 1);
+  if (button.dataset.action === 'exit' && document.fullscreenElement === slides) document.exitFullscreen();
+});
+document.addEventListener('keydown', event => {
+  if (document.fullscreenElement !== slides || event.target.closest('video, input, textarea, select')) return;
+  if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); showSlide(currentSlide + 1); }
+  if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); showSlide(currentSlide - 1); }
+});
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement !== slides) {
+    const video = presentationFigures[currentSlide]?.querySelector('video');
+    if (video) video.pause();
+    presentationFigures[currentSlide]?.scrollIntoView({ block: 'start' });
+  }
+});
+showSlide(0);
 </script>
 </body></html>
