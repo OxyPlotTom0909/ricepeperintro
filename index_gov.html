@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香米金｜政府版簡報</title>
+<style>
+:root{color-scheme:light;--ink:#253729;--gold:#a78348;--cream:#f8f1df}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#fffaf0,#ede4ce 72%);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei",sans-serif}header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem clamp(1rem,4vw,3rem);background:rgba(248,241,223,.96);border-bottom:1px solid #c3b18b;box-shadow:0 4px 20px #605b3b26}h1{font-size:clamp(1.05rem,2vw,1.45rem);letter-spacing:.12em;color:#334b35;margin:0}button{font:inherit;color:#fffaf0;border:1px solid #687f5a;background:linear-gradient(#718567,#4b634b);border-radius:999px;padding:.6rem 1rem;cursor:pointer;white-space:nowrap}button:hover{background:linear-gradient(#62795a,#3e573f)}button:focus-visible{outline:3px solid #9b773c;outline-offset:3px}main{width:min(1200px,94%);margin:2rem auto 3rem;display:grid;gap:2rem}figure{margin:0;border:2px solid #c7b58f;background:#f8f1df;border-radius:8px;overflow:hidden;box-shadow:0 12px 35px #584f3426}img,video{display:block;width:100%;height:auto}video{background:#f8f1df;max-height:70vh}figcaption{padding:.55rem 1rem;text-align:center;color:#556b4b;font-size:.9rem;letter-spacing:.08em}footer{text-align:center;padding:0 1rem 2rem;color:#69765b;font-size:.85rem}#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:480px){header{gap:.5rem}button{font-size:.85rem;padding:.55rem .7rem}main{margin-top:1rem;gap:1rem}}
+</style>
+</head>
+<body>
+<header><h1>香米金</h1><button id="music" type="button" aria-pressed="false">♪ 播放音樂</button></header>
+<main id="slides" aria-label="簡報頁面"></main>
+<footer>香米金 · 敬神、環保、做公益</footer>
+<audio id="audio" preload="metadata" loop src="./media/香米金_3.mp3"></audio><div id="status" role="status" aria-live="polite"></div>
+<script>
+const files = ["001.jpeg", "002.jpeg", "003.jpeg", "004.jpeg", "005.jpeg", "006.jpeg", "007.jpeg", "008.jpeg", "009.jpeg", "010.jpeg"];
+const pages = files.map(file => ({ type: 'image', file }));
+pages.splice(3, 0, { type: 'video', file: '01.mp4' });
+const slides = document.querySelector('#slides');
+pages.forEach((page, index) => {
+  const figure = document.createElement('figure');
+  if (page.type === 'video') {
+    const video = document.createElement('video');
+    video.controls = true;
+    video.preload = 'metadata';
+    video.playsInline = true;
+    video.src = `./video/${page.file}`;
+    video.setAttribute('aria-label', '第四頁影片');
+    figure.append(video);
+  } else {
+    const img = document.createElement('img');
+    img.src = `./img/gov/${page.file}`;
+    img.alt = `香米金政府版簡報第 ${index + 1} 頁`;
+    img.loading = index === 0 ? 'eager' : 'lazy';
+    figure.append(img);
+  }
+  const caption = document.createElement('figcaption');
+  caption.textContent = `${String(index + 1).padStart(2, '0')} / ${String(pages.length).padStart(2, '0')}`;
+  figure.append(caption);
+  slides.append(figure);
+});
+const audio = document.querySelector('#audio'); const button = document.querySelector('#music'); const status = document.querySelector('#status');
+function updateMusic() { const playing = !audio.paused; button.textContent = playing ? '❚❚ 暫停音樂' : '♪ 播放音樂'; button.setAttribute('aria-pressed', String(playing)); }
+button.addEventListener('click', async () => { if (!audio.paused) { audio.pause(); return; } try { await audio.play(); status.textContent = '音樂播放中'; } catch { status.textContent = '無法播放音樂，請確認音訊檔案可用。'; } });
+audio.addEventListener('play', updateMusic); audio.addEventListener('pause', updateMusic); audio.addEventListener('error', () => { status.textContent = '無法載入音樂檔案。'; });
+</script>
+</body></html>
